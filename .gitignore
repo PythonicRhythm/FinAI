@@ -1,0 +1,34 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Build outputs
+dist/
+build/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Database (local dev only — never commit the real DB)
+FinAI.Server/prisma/dev.db
+FinAI.Server/prisma/dev.db-journal
+FinAI.Server/prisma/*.db
+
+# Prisma generated client (regenerated on install)
+FinAI.Server/node_modules/
+
+# Angular cache
+FinAI.Client/.angular/
+FinAI.Client/node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user

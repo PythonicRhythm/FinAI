@@ -1,0 +1,4 @@
+{
+  "host": { "port": 3000, "env": "development" },
+  "log": { "level": "debug", "format": "pretty" }
+}

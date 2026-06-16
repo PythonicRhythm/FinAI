@@ -1,0 +1,121 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  name          String?
+  createdAt     DateTime       @default(now())
+  accounts      Account[]
+  budgets       Budget[]
+  categories    Category[]
+  refreshTokens RefreshToken[]
+}
+
+model Account {
+  id              String            @id @default(cuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  type            String
+  institutionName String?
+  accountNumber   String?
+  interestRate    Float?
+  createdAt       DateTime          @default(now())
+  snapshots       AccountSnapshot[]
+  transactions    Transaction[]
+  plaidItemId     String?
+  plaidAccountId  String?
+  plaidItem       PlaidItem?        @relation(fields: [plaidItemId], references: [id])
+}
+
+model AccountSnapshot {
+  id        String   @id @default(cuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  date      DateTime
+  balance   Float
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@index([accountId, date])
+}
+
+model Category {
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  color            String?
+  isDefault        Boolean          @default(false)
+  transactions     Transaction[]
+  budgetCategories BudgetCategory[]
+}
+
+model Transaction {
+  id          String    @id @default(cuid())
+  accountId   String
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  date        DateTime
+  amount      Float
+  description String
+  merchant    String?
+  isManual    Boolean   @default(true)
+  externalId  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([accountId, date])
+}
+
+model Budget {
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  startDate        DateTime
+  endDate          DateTime
+  isRecurring      Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  budgetCategories BudgetCategory[]
+}
+
+model BudgetCategory {
+  id          String   @id @default(cuid())
+  budgetId    String
+  budget      Budget   @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  limitAmount Float
+
+  @@unique([budgetId, categoryId])
+}
+
+model PlaidItem {
+  id              String    @id @default(cuid())
+  userId          String
+  itemId          String    @unique
+  accessToken     String
+  institutionId   String?
+  institutionName String?
+  lastSynced      DateTime?
+  createdAt       DateTime  @default(now())
+  accounts        Account[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
